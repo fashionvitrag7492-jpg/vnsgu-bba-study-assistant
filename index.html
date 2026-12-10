@@ -122,6 +122,49 @@
       animation: progressSweep 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
       will-change: transform;
     }
+      50% {
+        transform: scale(1.03);
+        filter: drop-shadow(0 20px 44px rgba(245, 158, 11, 0.34));
+      }
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.55; }
+      70% { transform: scale(1.32); opacity: 0; }
+      100% { transform: scale(1.32); opacity: 0; }
+    }
+
+    @keyframes chatgptCircularSpin {
+      0% {
+        transform: rotate(0deg);
+      }
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes progressSweep {
+      0% { transform: translateX(-100%); }
+      50% { transform: translateX(35%); }
+      100% { transform: translateX(180%); }
+    }
+
+    .splash-logo-animate {
+      animation: splashFlash 2.2s ease-in-out infinite;
+    }
+
+    .splash-pulse-ring {
+      animation: pulseRing 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+
+    .splash-circular-spinner {
+      animation: chatgptCircularSpin 1.35s linear infinite;
+      transform-origin: center center;
+    }
+
+    .splash-progress-bar {
+      animation: progressSweep 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
 
     /* Cinematic Studio Logo & Emblem Styling */
     .cinematic-logo-badge {
@@ -800,7 +843,7 @@
               VNSGU BBA AI
             </span>
             <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
-              Gemini 2.5 Flash
+              Gemini 3 Flash
             </span>
             <span id="header-subject-badge" class="hidden sm:inline-flex items-center text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 truncate max-w-[180px]">
               All Topics
@@ -1184,7 +1227,7 @@
       <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
         <div>
           <h3 class="text-base font-bold text-slate-900">Gemini API Key Settings</h3>
-          <p class="text-xs text-slate-500">Optional custom key for Gemini 2.5 Flash & Image Generation</p>
+          <p class="text-xs text-slate-500">Optional custom key for Gemini 3 Flash & Image Generation</p>
         </div>
         <button type="button" id="btn-close-api-modal" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer">✕</button>
       </div>
@@ -1783,8 +1826,9 @@
         };
 
         const candidateModels = [
-          'gemini-2.5-flash-image',
-          'gemini-3.1-flash-image-preview'
+          'gemini-3.1-flash-image-preview',
+          'gemini-3.1-flash-image',
+          'gemini-2.5-flash-image'
         ];
 
         let lastError = null;
@@ -1926,7 +1970,7 @@
         contents.push({ role: 'user', parts: currentParts });
 
         const cleanKey = String(apiKey || '').trim();
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cleanKey)}`;
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(cleanKey)}`;
 
         const payload = {
           systemInstruction: { parts: [{ text: systemInstructionText }] },
@@ -1996,11 +2040,11 @@
           ? [
               {
                 title: `Watch Video Lectures: "${searchTopic}" on YouTube`,
-                uri: `[https://www.youtube.com/results?search_query=$](https://www.youtube.com/results?search_query=$){encodeURIComponent(searchTopic + ' lecture explanation')}`
+                uri: `https://www.youtube.com/results?search_query=${encodeURIComponent(searchTopic + ' lecture explanation')}`
               },
               {
                 title: `Find PDF Notes & Study Documents: "${searchTopic}"`,
-                uri: `[https://www.google.com/search?q=$](https://www.google.com/search?q=$){encodeURIComponent(searchTopic + ' filetype:pdf notes')}`
+                uri: `https://www.google.com/search?q=${encodeURIComponent(searchTopic + ' filetype:pdf notes')}`
               }
             ]
           : [];
