@@ -1607,63 +1607,43 @@
         const hasAttachedImage = Boolean(attachment && attachment.dataUrl && attachment.type && attachment.type.startsWith('image/'));
 
         // Primary high-quality image generation / editing engine via Gemini 3.1 Flash Image
+        // Primary high-quality image generation / editing engine via Apps Script Proxy
         try {
-          const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent';
-          const parts = [];
+          const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx7iq8-rReSySwLPPAZLnCEqQG8R1A1u1SumO60psENIcXQfriCdGkfShSXxCtutGiI/exec';
+          const requestBody = {
+            prompt: hasAttachedImage
+              ? `Edit this image cleanly according to: "${subjectTitle}". Preserve key composition details while applying crisp studio lighting, natural textures, and polished visual quality.`
+              : `Create a high-resolution, polished, editorial infographic or clear informational diagram for: "${subjectTitle}". Use rich lighting, clean composition, sharp legible typography, and minimal clutter.`
+          };
 
           if (hasAttachedImage) {
             const b64 = attachment.dataUrl.split(',')[1];
             if (b64) {
-              parts.push({
-                inlineData: {
-                  mimeType: attachment.type,
-                  data: b64
-                }
-              });
-              parts.push({
-                text: `Edit this image cleanly according to: "${subjectTitle}". Preserve key composition details while applying crisp studio lighting, natural textures, and polished visual quality.`
-              });
-            }
-          } else {
-            parts.push({
-              text: `Create a high-resolution, polished, ChatGPT-quality visual illustration or clear informational diagram for: "${subjectTitle}". Use rich lighting, clean composition, sharp details, and minimal clutter.`
-            });
-          }
-
-          if (parts.length > 0) {
-            const res = await fetchWithBackoff(endpoint, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                contents: [{ role: 'user', parts }],
-                generationConfig: {
-                  responseModalities: ['TEXT', 'IMAGE'],
-                  imageConfig: { aspectRatio: '16:9' }
-                }
-              })
-            }, 1);
-
-            const rawText = await res.text();
-            if (res.ok && rawText && rawText.trim()) {
-              const data = JSON.parse(rawText);
-              const candidateParts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
-              const imgPart = candidateParts.find((p) => p && p.inlineData && p.inlineData.data);
-              if (imgPart) {
-                const mime = imgPart.inlineData.mimeType || 'image/png';
-                const generatedUrl = `data:${mime};base64,${imgPart.inlineData.data}`;
-                return {
-                  imageUrl: generatedUrl,
-                  caption: hasAttachedImage
-                    ? `Edited with ${modelSpec.name} for "${subjectTitle}".`
-                    : `Generated high-resolution artwork with ${modelSpec.name} for "${subjectTitle}".`
-                };
-              }
+              requestBody.mimeType = attachment.type;
+              requestBody.imageBase64 = b64;
             }
           }
-        } catch (_aiImgErr) {
-          // Fall through to local canvas studio renderer
+
+          const res = await fetch(APPS_SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(requestBody)
+          });
+
+          if (res.ok) {
+            const data = await res.json();
+            if (data.status === 'success' && data.imageUrl) {
+              return {
+                imageUrl: data.imageUrl,
+                caption: hasAttachedImage
+                  ? `Edited photo with ${modelSpec.name} for "${subjectTitle}".`
+                  : `Generated high-resolution artwork with ${modelSpec.name} for "${subjectTitle}".`
+              };
+            }
+          }
+        } catch (_apiErr) {
+          // Fall through to local NexImg Studio Canvas engine
         }
-
         const canvas = document.createElement('canvas');
         canvas.width = 1280;
         canvas.height = 720;
