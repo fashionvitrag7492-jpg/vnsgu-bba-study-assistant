@@ -866,7 +866,7 @@
       }
 
       // =========================================================================
-      // 5. NEXIMG ENGINE: KEYLESS AI IMAGE GENERATION, PHOTO EDITING & PDF EXPORT
+      // 5. NEXIMG ENGINE: HIGH-CRAFT VISUAL CREATION, PHOTO EDITING & PDF EXPORT
       // =========================================================================
       function isImageOrEditRequest(promptText, hasAttachedImage) {
         const q = String(promptText || '').toLowerCase();
@@ -912,41 +912,43 @@
       }
 
       function drawNodeIcon(type, cx, cy, color) {
-        const ctx = drawNodeIcon._ctx;
-        if (!ctx) return;
-        ctx.save();
-        ctx.strokeStyle = color;
-        ctx.fillStyle = color;
-        ctx.lineWidth = 2.5;
+        ctxSave: {
+          const ctx = drawNodeIcon._ctx;
+          if (!ctx) return;
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.lineWidth = 2.5;
 
-        if (type === 'search') {
-          ctx.beginPath();
-          ctx.arc(cx - 2, cy - 2, 8, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(cx + 4, cy + 4);
-          ctx.lineTo(cx + 11, cy + 11);
-          ctx.stroke();
-        } else if (type === 'scale') {
-          ctx.beginPath();
-          ctx.moveTo(cx, cy - 10);
-          ctx.lineTo(cx, cy + 10);
-          ctx.moveTo(cx - 10, cy - 4);
-          ctx.lineTo(cx + 10, cy - 4);
-          ctx.moveTo(cx - 8, cy + 10);
-          ctx.lineTo(cx + 8, cy + 10);
-          ctx.stroke();
-        } else {
-          ctx.beginPath();
-          ctx.arc(cx, cy, 9, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(cx - 4, cy);
-          ctx.lineTo(cx - 1, cy + 3);
-          ctx.lineTo(cx + 5, cy - 3);
-          ctx.stroke();
+          if (type === 'search') {
+            ctx.beginPath();
+            ctx.arc(cx - 2, cy - 2, 8, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(cx + 4, cy + 4);
+            ctx.lineTo(cx + 11, cy + 11);
+            ctx.stroke();
+          } else if (type === 'scale') {
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - 10);
+            ctx.lineTo(cx, cy + 10);
+            ctx.moveTo(cx - 10, cy - 4);
+            ctx.lineTo(cx + 10, cy - 4);
+            ctx.moveTo(cx - 8, cy + 10);
+            ctx.lineTo(cx + 8, cy + 10);
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.arc(cx, cy, 9, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(cx - 4, cy);
+            ctx.lineTo(cx - 1, cy + 3);
+            ctx.lineTo(cx + 5, cy - 3);
+            ctx.stroke();
+          }
+          ctx.restore();
         }
-        ctx.restore();
       }
 
       function wrapLines(ctx, text, maxWidth) {
@@ -1027,7 +1029,19 @@
         });
       }
 
-      async function renderNexImgCanvasStudio(promptText, attachment, modelSpec, subjectTitle) {
+      async function generateNexImgArtwork(promptText, attachment = null) {
+        const modelSpec = getCurrentNexImgModel();
+        const subjectTitle = extractCleanSubject(promptText);
+        const hasAttachedImage = Boolean(attachment && attachment.kind === 'image' && attachment.dataUrl);
+
+        if (hasAttachedImage) {
+          return await editAttachedPhotoWithNexImg(attachment, promptText, modelSpec);
+        }
+
+        return await renderNexImgCanvasStudio(promptText, attachment, modelSpec, subjectTitle, hasAttachedImage);
+      }
+
+      async function renderNexImgCanvasStudio(promptText, attachment, modelSpec, subjectTitle, hasAttachedImage) {
         const canvas = document.createElement('canvas');
         canvas.width = 1280;
         canvas.height = 720;
@@ -1356,42 +1370,75 @@
         const modelSpec = getCurrentNexImgModel();
         const subjectTitle = extractCleanSubject(promptText);
         const hasAttachedImage = Boolean(attachment && attachment.kind === 'image' && attachment.dataUrl);
+        const apiKey = '';
 
-        if (hasAttachedImage) {
-          return await editAttachedPhotoWithNexImg(attachment, promptText, modelSpec);
-        }
+        // 1. Attempt high-craft image generation / editing via Gemini image models
+        const candidateModels = [
+          'gemini-3.1-flash-image',
+          'gemini-3.1-flash-lite-image'
+        ];
 
-        // 1. Keyless AI Image Generation (Works directly on GitHub Pages with zero API keys)
-        try {
-          const styledPrompt = encodeURIComponent(
-            `Editorial educational infographic illustration of ${subjectTitle}. Clean modern studio design, crisp structured layout, realistic depth, soft studio lighting, high detail, balanced visual storytelling.`
-          );
-          const seed = Math.floor(Math.random() * 1000000);
-          const pollinationsUrl = `https://image.pollinations.ai/prompt/${styledPrompt}?width=1280&height=720&model=flux&nologo=true&seed=${seed}`;
+        for (const modelId of candidateModels) {
+          try {
+            const parts = [];
+            if (hasAttachedImage) {
+              const match = String(attachment.dataUrl).match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+              if (match) {
+                parts.push({
+                  text: `Edit this image cleanly according to the instruction: "${promptText || 'Enhance visual clarity, lighting, and studio polish'}". Keep core subject identity accurate, avoid clutter, and render crisp high-detail results.`
+                });
+                parts.push({
+                  inlineData: {
+                    mimeType: match[1],
+                    data: match[2]
+                  }
+                });
+              }
+            } else {
+              parts.push({
+                text: `Create a high-craft, richly detailed editorial illustration / visual scene of "${subjectTitle}". Style it with clean modern composition, realistic depth, lighting, and balanced visual storytelling like a top studio illustration—not a plain text box or generic template.`
+              });
+            }
 
-          const res = await fetch(pollinationsUrl);
-          if (res.ok) {
-            const blob = await res.blob();
-            const dataUrl = await new Promise((resolve, reject) => {
-              const reader = new FileReader();
-              reader.onloadend = () => resolve(reader.result);
-              reader.onerror = reject;
-              reader.readAsDataURL(blob);
+            if (!parts.length) continue;
+
+            const payload = {
+              contents: [{ role: 'user', parts }],
+              generationConfig: {
+                responseModalities: ['IMAGE'],
+                imageConfig: { aspectRatio: '16:9' }
+              }
+            };
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${apiKey}`;
+            const res = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
             });
 
-            if (dataUrl && String(dataUrl).startsWith('data:image/')) {
+            if (!res.ok) continue;
+            const rawText = await res.text();
+            if (!rawText) continue;
+            const data = JSON.parse(rawText);
+
+            const inlinePart = data?.candidates?.[0]?.content?.parts?.find((p) => p && p.inlineData && p.inlineData.data);
+            if (inlinePart && inlinePart.inlineData.data) {
+              const mime = inlinePart.inlineData.mimeType || 'image/png';
               return {
-                imageUrl: dataUrl,
-                caption: `Created artwork with ${modelSpec.name} (${modelSpec.upgradeSummary}) for "${subjectTitle}".`
+                imageUrl: `data:${mime};base64,${inlinePart.inlineData.data}`,
+                caption: hasAttachedImage
+                  ? `Edited photo with ${modelSpec.name} (${modelSpec.upgradeSummary}) for "${promptText.trim()}".`
+                  : `Created artwork with ${modelSpec.name} (${modelSpec.upgradeSummary}) for "${subjectTitle}".`
               };
             }
+          } catch (_apiErr) {
+            // Fall through to next model or local studio engine
           }
-        } catch (_apiErr) {
-          // Fall through to local NexImg Studio Canvas if network/endpoint is busy
         }
 
         // 2. Fallback to multi-layered NexImg Studio Canvas engine
-        return await renderNexImgCanvasStudio(promptText, attachment, modelSpec, subjectTitle);
+        return await renderNexImgCanvasStudio(promptText, attachment, modelSpec, subjectTitle, hasAttachedImage);
       }
 
       function buildStudyReply(promptText, attachment = null) {
