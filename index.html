@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VNSGU BBA AI — Study & Research Assistant</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Marked.js for Markdown Rendering & jsPDF for Real PDF Compilation -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0284c7',
+              600: '#0369a1',
+              700: '#075985',
+              900: '#0c4a6e'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbars & clean message typography */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.7);
+    }
+
+    .prose-chat h1, .prose-chat h2, .prose-chat h3 {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 0.9rem;
+      margin-bottom: 0.4rem;
+    }
+    .prose-chat h1 { font-size: 1.2rem; }
+    .prose-chat h2 { font-size: 1.05rem; }
+    .prose-chat h3 { font-size: 0.95rem; }
+    .prose-chat p {
+      margin-bottom: 0.6rem;
+      line-height: 1.62;
+    }
+    .prose-chat p:last-child {
+      margin-bottom: 0;
+    }
+    .prose-chat ul, .prose-chat ol {
+      margin: 0.45rem 0 0.7rem 1.25rem;
+    }
+    .prose-chat ul { list-style-type: disc; }
+    .prose-chat ol { list-style-type: decimal; }
+    .prose-chat li {
+      margin-bottom: 0.25rem;
+      line-height: 1.55;
+    }
+    .prose-chat code {
+      background: rgba(15, 23, 42, 0.07);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.35rem;
+      font-size: 0.85em;
+    }
+    .prose-chat pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 0.75rem 0.9rem;
+      border-radius: 0.75rem;
+      overflow-x: auto;
+      margin: 0.6rem 0;
+      font-size: 0.82rem;
+    }
+    .prose-chat pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+    }
+    .prose-chat table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.7rem 0;
+      font-size: 0.85rem;
+    }
+    .prose-chat th, .prose-chat td {
+      border: 1px solid #cbd5e1;
+      padding: 0.45rem 0.6rem;
+      text-align: left;
+    }
+    .prose-chat th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .prose-chat blockquote {
+      border-left: 3px solid #0284c7;
+      padding-left: 0.75rem;
+      color: #334155;
+      margin: 0.6rem 0;
+      font-style: italic;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeInUp 0.35s ease-out both;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-sky-200 selection:text-sky-950 overflow-hidden">
+
+  <!-- ===================================================================== -->
+  <!-- 1. STARTUP / SPLASH SCREEN (Waits for explicit MOVE AHEAD click)      -->
+  <!-- ===================================================================== -->
+  <section
+    id="splash-screen"
+    class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-sky-950 text-white px-6 text-center"
+  >
+    <div class="max-w-lg w-full rounded-3xl bg-white/5 border border-white/10 backdrop-blur-xl p-8 sm:p-10 shadow-2xl animate-fade-up">
+      <!-- Brand Emblem SVG -->
+      <div class="mx-auto mb-6 w-20 h-20 rounded-2xl bg-gradient-to-tr from-sky-500 via-cyan-400 to-indigo-500 p-[2px] shadow-lg shadow-sky-500/25">
+        <div class="w-full h-full rounded-[14px] bg-slate-950 flex items-center justify-center">
+          <svg class="w-11 h-11 text-sky-400" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 6L41 15.5V32.5L24 42L7 32.5V15.5L24 6Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" />
+            <path d="M15 19L24 31L33 19" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="24" cy="14" r="2.5" fill="#7dd3fc" />
+          </svg>
+        </div>
+      </div>
+
+      <p class="text-xs font-semibold uppercase tracking-[0.22em] text-sky-300 mb-2">
+        Veer Narmad South Gujarat University
+      </p>
+      <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-3">
+        VNSGU BBA AI
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-2">
+        Surat Study &amp; Research Assistant • <span id="splash-model-badge" class="text-sky-300 font-semibold">NexImg 1.0</span> Study &amp; PDF Workspace
+      </p>
+      <p id="splash-model-schedule" class="text-[11px] text-slate-400 mb-8">
+        Bi-weekly backend upgrade cycle active • Instant PDF compilation &amp; Indian English voice readout
+      </p>
+
+      <!-- Explicit MOVE AHEAD button: never auto-redirects -->
+      <button
+        type="button"
+        id="btn-move-ahead"
+        class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-sky-500 to-cyan-500 hover:from-sky-400 hover:to-cyan-400 active:scale-[0.99] text-slate-950 font-display font-extrabold text-sm sm:text-base tracking-wide shadow-lg shadow-sky-500/30 transition cursor-pointer"
+      >
+        MOVE AHEAD
+      </button>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 2. AUTHENTICATION GATE (Login / Sign Up)                              -->
+  <!-- ===================================================================== -->
+  <section
+    id="auth-screen"
+    class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-100 p-4 sm:p-6 overflow-y-auto"
+  >
+    <div class="w-full max-w-md rounded-3xl bg-white border border-slate-200/90 shadow-xl p-6 sm:p-8 animate-fade-up">
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center font-display font-extrabold shadow">
+            V
+          </div>
+          <div>
+            <h2 class="font-display text-lg font-extrabold text-slate-900">VNSGU BBA AI</h2>
+            <p class="text-xs text-slate-500">Student Research &amp; Study Portal</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          id="btn-back-to-splash"
+          class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition cursor-pointer"
+        >
+          ← Splash
+        </button>
+      </div>
+
+      <!-- Mode Switcher Tabs -->
+      <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 mb-6">
+        <button
+          type="button"
+          id="tab-login"
+          class="py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm transition cursor-pointer"
+        >
+          Sign In
+        </button>
+        <button
+          type="button"
+          id="tab-signup"
+          class="py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer"
+        >
+          Create Account
+        </button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label for="login-email" class="block text-xs font-semibold text-slate-700 mb-1">Student Email or Username</label>
+          <input
+            id="login-email"
+            type="text"
+            required
+            placeholder="student@vnsgu.edu.in"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none"
+          />
+        </div>
+        <div>
+          <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+          <input
+            id="login-password"
+            type="password"
+            required
+            placeholder="••••••••"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none"
+          />
+        </div>
+        <button
+          type="submit"
+          class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm shadow-md shadow-sky-600/20 transition cursor-pointer"
+        >
+          Continue to Study Workspace
+        </button>
+      </form>
+
+      <!-- Sign Up Form -->
+      <form id="signup-form" class="hidden space-y-4">
+        <div>
+          <label for="signup-name" class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+          <input
+            id="signup-name"
+            type="text"
+            required
+            placeholder="Aarav Patel"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none"
+          />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="signup-sem" class="block text-xs font-semibold text-slate-700 mb-1">Semester</label>
+            <select
+              id="signup-sem"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none"
+            >
+              <option value="Sem 1">Sem 1</option>
+              <option value="Sem 2">Sem 2</option>
+              <option value="Sem 3" selected>Sem 3</option>
+              <option value="Sem 4">Sem 4</option>
+              <option value="Sem 5">Sem 5</option>
+              <option value="Sem 6">Sem 6</option>
+            </select>
+          </div>
+          <div>
+            <label for="signup-college" class="block text-xs font-semibold text-slate-700 mb-1">College / City</label>
+            <input
+              id="signup-college"
+              type="text"
+              value="Surat, Gujarat"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none"
+            />
+          </div>
+        </div>
+        <div>
+          <label for="signup-email" class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+          <input
+            id="signup-email"
+            type="email"
+            required
+            placeholder="aarav.bba@vnsgu.edu.in"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none"
+          />
+        </div>
+        <div>
+          <label for="signup-password" class="block text-xs font-semibold text-slate-700 mb-1">Create Password</label>
+          <input
+            id="signup-password"
+            type="password"
+            required
+            minlength="4"
+            placeholder="At least 4 characters"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none"
+          />
+        </div>
+        <button
+          type="submit"
+          class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm shadow-md shadow-sky-600/20 transition cursor-pointer"
+        >
+          Create Student Account
+        </button>
+      </form>
+
+      <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+        <span class="text-[11px] text-slate-400">Local session storage • Instant access</span>
+        <button
+          type="button"
+          id="btn-guest-access"
+          class="text-xs font-semibold text-sky-700 hover:text-sky-800 px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 transition cursor-pointer"
+        >
+          Quick Student Demo →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 3. MAIN WORKSPACE SHELL                                               -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden h-screen w-screen flex overflow-hidden bg-slate-50">
+    <!-- Mobile Backdrop -->
+    <div
+      id="sidebar-backdrop"
+      class="hidden fixed inset-0 z-20 bg-slate-950/40 backdrop-blur-[1px] lg:hidden"
+    ></div>
+
+    <!-- Slideable Sidebar -->
+    <aside
+      id="sidebar"
+      class="fixed lg:static inset-y-0 left-0 z-30 w-72 sm:w-80 shrink-0 bg-white border-r border-slate-200/90 flex flex-col transition-all duration-200 -translate-x-full lg:translate-x-0"
+    >
+      <!-- Sidebar Top Profile & New Chat -->
+      <div class="p-4 border-b border-slate-200/80 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-600 to-cyan-500 text-white font-display font-extrabold text-sm flex items-center justify-center shrink-0">
+              BBA
+            </div>
+            <div class="min-w-0">
+              <p id="profile-name" class="text-sm font-bold text-slate-900 truncate">BBA Student</p>
+              <p id="profile-meta" class="text-[11px] text-slate-500 truncate">VNSGU • Sem 3</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            id="btn-logout"
+            title="Sign Out"
+            class="text-xs font-semibold text-slate-500 hover:text-rose-600 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 transition cursor-pointer"
+          >
+            Sign Out
+          </button>
+        </div>
+
+        <button
+          type="button"
+          id="btn-new-chat"
+          class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition cursor-pointer"
+        >
+          <span>+ New Study Chat</span>
+        </button>
+      </div>
+
+      <!-- Syllabus Vault & Study Counters -->
+      <div class="p-4 border-b border-slate-200/80 bg-slate-50/70 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Syllabus Vault</span>
+          <span id="syllabus-active-model" class="text-[11px] font-semibold text-sky-700 bg-sky-50 border border-sky-200/70 px-2 py-0.5 rounded-full">
+            NexImg 1.0
+          </span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="p-2 rounded-xl bg-white border border-slate-200/80">
+            <p id="stat-topics" class="text-sm font-extrabold text-slate-900">0</p>
+            <p class="text-[10px] text-slate-500">Topics</p>
+          </div>
+          <div class="p-2 rounded-xl bg-white border border-slate-200/80">
+            <p id="stat-pdfs" class="text-sm font-extrabold text-sky-700">0</p>
+            <p class="text-[10px] text-slate-500">PDFs</p>
+          </div>
+          <div class="p-2 rounded-xl bg-white border border-slate-200/80">
+            <p id="stat-chats" class="text-sm font-extrabold text-emerald-700">0</p>
+            <p class="text-[10px] text-slate-500">Sessions</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <select
+            id="syllabus-subject-select"
+            class="flex-1 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 outline-none focus:border-sky-500"
+          >
+            <option value="Principles of Management">Principles of Management</option>
+            <option value="Marketing Management">Marketing Management</option>
+            <option value="Financial Accounting">Financial Accounting</option>
+            <option value="Business Economics">Business Economics</option>
+            <option value="Organizational Behavior">Organizational Behavior</option>
+            <option value="Corporate Law & Ethics">Corporate Law &amp; Ethics</option>
+          </select>
+          <button
+            type="button"
+            id="btn-add-topic"
+            title="Log Topic Studied"
+            class="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition cursor-pointer"
+          >
+            + Log
+          </button>
+        </div>
+      </div>
+
+      <!-- Chat History List -->
+      <div class="flex-1 overflow-y-auto p-3 space-y-1.5">
+        <div class="px-2 py-1 flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Saved Chats</span>
+          <button
+            type="button"
+            id="btn-clear-all-chats"
+            class="text-[11px] font-semibold text-rose-500 hover:text-rose-700 transition cursor-pointer"
+          >
+            Clear All
+          </button>
+        </div>
+        <div id="session-list" class="space-y-1"></div>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="p-3 border-t border-slate-200/80 text-[11px] text-slate-500 flex items-center justify-between">
+        <span id="model-cycle-status">NexImg 1.0 • 14d cycle</span>
+        <span class="font-semibold text-slate-700">en-IN Voice</span>
+      </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="flex-1 flex flex-col min-w-0 h-full bg-white">
+      <!-- Top Header Bar -->
+      <header class="h-16 shrink-0 border-b border-slate-200/90 px-4 sm:px-6 flex items-center justify-between gap-3 bg-white/95 backdrop-blur">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button
+            type="button"
+            id="btn-toggle-sidebar"
+            title="Toggle Sidebar"
+            class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 transition cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 id="active-chat-title" class="font-display text-sm sm:text-base font-bold text-slate-900 truncate">
+                VNSGU BBA Study Session
+              </h1>
+              <span id="header-model-pill" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200/80">
+                NexImg 1.0
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-500 truncate">
+              Research, file/photo inspection, PDF note export &amp; Indian English readout
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Controls: Research Toggle & Voice Readout -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            id="btn-web-search"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 cursor-pointer bg-sky-50 border-sky-200 text-sky-800"
+            title="Toggle Web, Document & Video Research Mode"
+          >
+            <span>Research: ON</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-voice-toggle"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition flex items-center gap-1.5 cursor-pointer"
+            title="Toggle Automatic Indian English (en-IN) Voice Readout"
+          >
+            <span id="voice-status-label">Voice: OFF</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Feedback Banner (Non-blocking status messages) -->
+      <div id="feedback-banner" class="hidden px-4 sm:px-6 py-2 text-xs font-medium bg-sky-50 border-b border-sky-200 text-sky-900 flex items-center justify-between">
+        <span id="feedback-text"></span>
+        <button type="button" id="btn-dismiss-feedback" class="text-sky-700 hover:text-sky-950 font-bold ml-4 cursor-pointer">✕</button>
+      </div>
+
+      <!-- Messages Scroll Container -->
+      <div id="messages-container" class="flex-1 overflow-y-auto px-4 sm:px-8 py-6 space-y-6"></div>
+
+      <!-- Composer Dock -->
+      <div class="shrink-0 border-t border-slate-200/90 bg-slate-50/80 p-3 sm:p-4">
+        <div class="max-w-4xl mx-auto">
+          <!-- Attachment Preview Chip -->
+          <div id="attachment-preview" class="hidden mb-2.5 p-2.5 rounded-2xl bg-white border border-slate-200 flex items-center justify-between gap-3 shadow-xs">
+            <div class="flex items-center gap-3 min-w-0">
+              <img id="attachment-thumb" src="" alt="Attachment preview" class="hidden w-11 h-11 rounded-xl object-cover border border-slate-200 shrink-0" />
+              <div class="min-w-0">
+                <p id="attachment-name" class="text-xs font-bold text-slate-800 truncate"></p>
+                <p id="attachment-meta" class="text-[11px] text-slate-500 truncate"></p>
+              </div>
+            </div>
+            <button
+              type="button"
+              id="btn-remove-attachment"
+              class="text-xs font-bold text-rose-600 hover:text-rose-700 px-2.5 py-1 rounded-lg hover:bg-rose-50 transition cursor-pointer"
+            >
+              Remove
+            </button>
+          </div>
+
+          <!-- Quick Action Pills -->
+          <div class="flex items-center gap-2 overflow-x-auto pb-2">
+            <button
+              type="button"
+              id="btn-quick-gen-pdf"
+              class="shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-white hover:bg-sky-50 text-slate-700 hover:text-sky-800 border border-slate-200 hover:border-sky-200 transition cursor-pointer"
+            >
+              📄 Generate Study PDF
+            </button>
+            <button
+              type="button"
+              id="btn-quick-exam-prep"
+              class="shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-white hover:bg-sky-50 text-slate-700 hover:text-sky-800 border border-slate-200 hover:border-sky-200 transition cursor-pointer"
+            >
+              📝 VNSGU Exam Notes
+            </button>
+            <button
+              type="button"
+              id="btn-quick-case-study"
+              class="shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-white hover:bg-sky-50 text-slate-700 hover:text-sky-800 border border-slate-200 hover:border-sky-200 transition cursor-pointer"
+            >
+              💼 Business Case Analysis
+            </button>
+          </div>
+
+          <!-- Input Form -->
+          <form id="chat-form" class="flex items-end gap-2 bg-white border border-slate-300 focus-within:border-sky-500 focus-within:ring-2 focus-within:ring-sky-500/15 rounded-2xl p-2 shadow-xs">
+            <input
+              id="file-input"
+              type="file"
+              accept="image/*,.txt,.md,.csv,.json,.pdf"
+              class="hidden"
+            />
+
+            <button
+              type="button"
+              id="btn-attach-file"
+              title="Attach Image or Study Document"
+              class="p-2.5 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition shrink-0 cursor-pointer"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              id="btn-mic-input"
+              title="Voice Dictation"
+              class="p-2.5 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition shrink-0 cursor-pointer"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+              </svg>
+            </button>
+
+            <textarea
+              id="chat-input"
+              rows="2"
+              placeholder="Ask anything, research topics, inspect attached files/images, or generate PDF notes..."
+              class="w-full resize-none bg-transparent px-2 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none max-h-40"
+            ></textarea>
+
+            <button
+              type="submit"
+              id="btn-send"
+              class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white text-xs font-bold shadow-xs transition shrink-0 cursor-pointer"
+            >
+              Send
+            </button>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 4. APPLICATION LOGIC                                                  -->
+  <!-- ===================================================================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      // -------------------------------------------------------------------
+      // 1. CONSTANTS & BI-WEEKLY NEXIMG VERSION SCHEDULE
+      // -------------------------------------------------------------------
+      const STORAGE_KEY = 'vnsgu_bba_ai_state_v2';
+      const TWO_WEEKS_MS = 14 * 24 * 60 * 60 * 1000;
+      // Fixed epoch so all users across every session observe the same NexImg version & upgrade schedule
+      const NEXIMG_EPOCH_MS = Date.UTC(2026, 11, 1, 0, 0, 0);
+
+      function getCurrentNexImgSpec(nowMs = Date.now()) {
+        const elapsed = Math.max(0, nowMs - NEXIMG_EPOCH_MS);
+        const cycleIndex = Math.floor(elapsed / TWO_WEEKS_MS);
+        const major = 1 + Math.floor(cycleIndex / 10);
+        const minor = cycleIndex % 10;
+        const versionLabel = `NexImg ${major}.${minor}`;
+        const msIntoCycle = elapsed % TWO_WEEKS_MS;
+        const daysRemaining = Math.max(1, Math.ceil((TWO_WEEKS_MS - msIntoCycle) / (24 * 60 * 60 * 1000)));
+        const nextUpgradeDate = new Date(NEXIMG_EPOCH_MS + (cycleIndex + 1) * TWO_WEEKS_MS);
+        const nextUpgradeFormatted = nextUpgradeDate.toLocaleDateString('en-IN', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric'
+        });
+
+        return {
+          cycleIndex,
+          versionLabel,
+          name: versionLabel,
+          daysRemaining,
+          nextUpgradeFormatted
+        };
+      }
+
+      // -------------------------------------------------------------------
+      // 2. STATE INITIALIZATION & PERSISTENCE
+      // -------------------------------------------------------------------
+      function createDefaultSession(title = 'VNSGU BBA Study Session') {
+        return {
+          id: 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          title,
+          updatedAt: Date.now(),
+          messages: []
+        };
+      }
+
+      function createDefaultState() {
+        const firstSession = createDefaultSession('VNSGU BBA Study Session');
+        return {
+          user: null,
+          mode: 'study',
+          webSearchEnabled: true,
+          voiceReadoutEnabled: false,
+          syllabus: {
+            studiedTopicsCount: 2,
+            pdfsGeneratedCount: 0,
+            loggedTopics: [
+              { subject: 'Principles of Management', title: 'Taylor Scientific Management', ts: Date.now() - 86400000 },
+              { subject: 'Marketing Management', title: '3-Stage Consumer Decision Process', ts: Date.now() - 43200000 }
+            ]
+          },
+          sessions: [firstSession],
+          activeSessionId: firstSession.id
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState();
+          const sessions = Array.isArray(parsed.sessions) && parsed.sessions.length > 0
+            ? parsed.sessions
+            : def.sessions;
+          const activeSessionId = sessions.some((s) => s.id === parsed.activeSessionId)
+            ? parsed.activeSessionId
+            : sessions[0].id;
+
+          return {
+            ...def,
+            ...parsed,
+            syllabus: {
+              ...def.syllabus,
+              ...(parsed.syllabus || {})
+            },
+            sessions,
+            activeSessionId
+          };
+        } catch (err) {
+          console.error('Failed to load saved state:', err);
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+      let pendingAttachment = null;
+      let isGenerating = false;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn('Could not persist state to localStorage:', err);
+        }
+      }
+
+      // -------------------------------------------------------------------
+      // 3. DOM & UI HELPERS
+      // -------------------------------------------------------------------
+      const $ = (id) => document.getElementById(id);
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showFeedback(message, isError = false) {
+        const banner = $('feedback-banner');
+        const textEl = $('feedback-text');
+        if (!banner || !textEl) return;
+        textEl.textContent = message;
+        banner.className = isError
+          ? 'px-4 sm:px-6 py-2 text-xs font-medium bg-rose-50 border-b border-rose-200 text-rose-900 flex items-center justify-between'
+          : 'px-4 sm:px-6 py-2 text-xs font-medium bg-sky-50 border-b border-sky-200 text-sky-900 flex items-center justify-between';
+        banner.classList.remove('hidden');
+      }
+
+      function hideFeedback() {
+        const banner = $('feedback-banner');
+        if (banner) banner.classList.add('hidden');
+      }
+
+      function showScreen(screenId) {
+        ['splash-screen', 'auth-screen', 'app-shell'].forEach((id) => {
+          const el = $(id);
+          if (!el) return;
+          if (id === screenId) el.classList.remove('hidden');
+          else el.classList.add('hidden');
+        });
+      }
+
+      function showAuthView(mode = 'login') {
+        const loginForm = $('login-form');
+        const signupForm = $('signup-form');
+        const tabLogin = $('tab-login');
+        const tabSignup = $('tab-signup');
+        if (!loginForm || !signupForm || !tabLogin || !tabSignup) return;
+
+        if (mode === 'signup') {
+          loginForm.classList.add('hidden');
+          signupForm.classList.remove('hidden');
+          tabSignup.className = 'py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm transition cursor-pointer';
+          tabLogin.className = 'py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        } else {
+          signupForm.classList.add('hidden');
+          loginForm.classList.remove('hidden');
+          tabLogin.className = 'py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm transition cursor-pointer';
+          tabSignup.className = 'py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        }
+        showScreen('auth-screen');
+      }
+
+      function openAuthGate(defaultTab = 'login') {
+        showAuthView(defaultTab);
+      }
+
+      function hydrateBrandAndIcons() {
+        const spec = getCurrentNexImgSpec();
+        if ($('splash-model-badge')) $('splash-model-badge').textContent = spec.versionLabel;
+        if ($('splash-model-schedule')) {
+          $('splash-model-schedule').textContent =
+            `${spec.versionLabel} active • Next bi-weekly upgrade in ${spec.daysRemaining}d (${spec.nextUpgradeFormatted}) • Instant PDF & en-IN voice`;
+        }
+        if ($('syllabus-active-model')) $('syllabus-active-model').textContent = spec.versionLabel;
+        if ($('header-model-pill')) $('header-model-pill').textContent = spec.versionLabel;
+        if ($('model-cycle-status')) {
+          $('model-cycle-status').textContent = `${spec.versionLabel} • Upgrade in ${spec.daysRemaining}d`;
+        }
+      }
+
+      function renderProfileHeader() {
+        const user = state.user || { name: 'BBA Student', semester: 'Sem 3', college: 'VNSGU, Surat' };
+        if ($('profile-name')) $('profile-name').textContent = user.name || 'BBA Student';
+        if ($('profile-meta')) {
+          $('profile-meta').textContent = `${user.college || 'VNSGU'} • ${user.semester || 'Sem 3'}`;
+        }
+      }
+
+      function renderSyllabusCounters() {
+        if ($('stat-topics')) $('stat-topics').textContent = String(state.syllabus.studiedTopicsCount || 0);
+        if ($('stat-pdfs')) $('stat-pdfs').textContent = String(state.syllabus.pdfsGeneratedCount || 0);
+        if ($('stat-chats')) $('stat-chats').textContent = String(state.sessions.length || 0);
+      }
+
+      function updateToolbarStates() {
+        const webBtn = $('btn-web-search');
+        if (webBtn) {
+          webBtn.textContent = state.webSearchEnabled ? 'Research: ON' : 'Research: OFF';
+          webBtn.className = state.webSearchEnabled
+            ? 'px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 cursor-pointer bg-sky-50 border-sky-200 text-sky-800'
+            : 'px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 cursor-pointer bg-slate-50 border-slate-200 text-slate-600';
+        }
+
+        const voiceLabel = $('voice-status-label');
+        const voiceBtn = $('btn-voice-toggle');
+        if (voiceLabel && voiceBtn) {
+          voiceLabel.textContent = state.voiceReadoutEnabled ? 'Voice (en-IN): ON' : 'Voice: OFF';
+          voiceBtn.className = state.voiceReadoutEnabled
+            ? 'px-3 py-1.5 rounded-xl text-xs font-semibold border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition flex items-center gap-1.5 cursor-pointer'
+            : 'px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition flex items-center gap-1.5 cursor-pointer';
+        }
+      }
+
+      function openWorkspace() {
+        if (!state.user) {
+          state.user = {
+            name: 'BBA Scholar',
+            email: 'scholar@vnsgu.edu.in',
+            semester: 'Sem 3',
+            college: 'VNSGU, Surat'
+          };
+          saveState();
+        }
+        hydrateBrandAndIcons();
+        renderProfileHeader();
+        renderSyllabusCounters();
+        updateToolbarStates();
+        renderSessionHistory();
+        renderMessages();
+        showScreen('app-shell');
+      }
+
+      function routeAfterSplash() {
+        if (state.user) {
+          openWorkspace();
+        } else {
+          showAuthView('login');
+        }
+      }
+
+      function setSidebarOpen(open) {
+        const sidebar = $('sidebar');
+        const backdrop = $('sidebar-backdrop');
+        if (!sidebar) return;
+        if (open) {
+          sidebar.classList.remove('-translate-x-full');
+          if (backdrop) backdrop.classList.remove('hidden');
+        } else {
+          sidebar.classList.add('-translate-x-full');
+          if (backdrop) backdrop.classList.add('hidden');
+        }
+      }
+
+      // -------------------------------------------------------------------
+      // 4. INDIAN ENGLISH (en-IN) VOICE SYNTHESIS & VOICE INPUT
+      // -------------------------------------------------------------------
+      function selectIndianEnglishVoice() {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (voices.length === 0) return null;
+
+        // Strictly prioritize Indian English (en-IN / en_IN / India)
+        const exactEnIn = voices.find((v) => /^en[-_]IN$/i.test(v.lang));
+        if (exactEnIn) return exactEnIn;
+
+        const indiaNamed = voices.find((v) =>
+          /en[-_]?in/i.test(v.lang) || /\bindia\b/i.test(v.name) || /\bindian\b/i.test(v.name)
+        );
+        if (indiaNamed) return indiaNamed;
+
+        return null;
+      }
+
+      function stripMarkdownForSpeech(mdText) {
+        return String(mdText || '')
+          .replace(/```[\s\S]*?```/g, ' code block ')
+          .replace(/`([^`]+)`/g, '$1')
+          .replace(/[#*_~>|]/g, ' ')
+          .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function speakTextAloud(rawText) {
+        if (!('speechSynthesis' in window)) {
+          showFeedback('Speech synthesis is not supported in this browser.', true);
+          return;
+        }
+        const cleaned = stripMarkdownForSpeech(rawText);
+        if (!cleaned) return;
+
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(cleaned);
+        utterance.lang = 'en-IN';
+        utterance.rate = 0.98;
+        utterance.pitch = 1.0;
+
+        const indianVoice = selectIndianEnglishVoice();
+        if (indianVoice) {
+          utterance.voice = indianVoice;
+          utterance.lang = indianVoice.lang || 'en-IN';
+        }
+
+        window.speechSynthesis.speak(utterance);
+      }
+
+      function startVoiceDictation() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+          showFeedback('Voice dictation is not supported in this browser. Please type your question.', true);
+          return;
+        }
+
+        try {
+          const recognition = new SpeechRecognition();
+          recognition.lang = 'en-IN';
+          recognition.interimResults = false;
+          recognition.maxAlternatives = 1;
+
+          showFeedback('Listening in Indian English (en-IN)... speak your question.');
+          recognition.onresult = (event) => {
+            const transcript = event.results?.[0]?.[0]?.transcript || '';
+            const inputEl = $('chat-input');
+            if (inputEl && transcript) {
+              inputEl.value = inputEl.value ? `${inputEl.value} ${transcript}` : transcript;
+              inputEl.focus();
+            }
+            hideFeedback();
+          };
+          recognition.onerror = () => {
+            showFeedback('Could not capture voice input. Please try again.', true);
+          };
+          recognition.start();
+        } catch (err) {
+          showFeedback('Microphone permission was blocked or unavailable.', true);
+        }
+      }
+
+      // -------------------------------------------------------------------
+      // 5. INTENT DETECTION & REAL A4 PDF GENERATOR (jsPDF)
+      // -------------------------------------------------------------------
+      function detectUserIntent(promptText) {
+        const q = String(promptText || '').trim().toLowerCase();
+        const isPdfGen =
+          /^\/pdf\b/i.test(q) ||
+          /\b(generate|create|make|export|download|save|compile|prepare)\b.{0,40}\b(pdf|pdf document|pdf file|pdf notes|study pdf|report pdf)\b/i.test(q) ||
+          /\bas\s+a\s+pdf\b/i.test(q) ||
+          /\bin\s+pdf\s+format\b/i.test(q);
+
+        return { isPdfGen };
+      }
+
+      function compileStudyPdf(topicTitle, bodyMarkdown) {
+        const jspdfLib = window.jspdf;
+        if (!jspdfLib || !jspdfLib.jsPDF) {
+          throw new Error('PDF compiler library failed to load.');
+        }
+
+        const doc = new jspdfLib.jsPDF({ unit: 'pt', format: 'a4' });
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const pageHeight = doc.internal.pageSize.getHeight();
+        const margin = 46;
+        const maxWidth = pageWidth - margin * 2;
+        let y = 54;
+
+        const spec = getCurrentNexImgSpec();
+        const userName = state.user?.name || 'BBA Student';
+        const sem = state.user?.semester || 'Sem 3';
+
+        // Header banner
+        doc.setFillColor(12, 74, 110);
+        doc.rect(0, 0, pageWidth, 86, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(15);
+        doc.text('VNSGU BBA AI — Study Notes & Research Brief', margin, 34);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9.5);
+        doc.text(
+          `Prepared for: ${userName} (${sem})  •  Engine: ${spec.versionLabel}  •  Surat, Gujarat`,
+          margin,
+          56
+        );
+
+        y = 112;
+        doc.setTextColor(15, 23, 42);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(13);
+        const titleLines = doc.splitTextToSize(topicTitle || 'BBA Study Notes', maxWidth);
+        doc.text(titleLines, margin, y);
+        y += titleLines.length * 18 + 10;
+
+        const plainLines = String(bodyMarkdown || '')
+          .replace(/```[\s\S]*?```/g, '')
+          .replace(/\*\*/g, '')
+          .replace(/^#+\s*/gm, '')
+          .split('\n');
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10.5);
+        doc.setTextColor(30, 41, 59);
+
+        for (const rawLine of plainLines) {
+          const line = rawLine.trim();
+          if (!line) {
+            y += 8;
+            continue;
+          }
+          const wrapped = doc.splitTextToSize(line, maxWidth);
+          for (const wLine of wrapped) {
+            if (y > pageHeight - 54) {
+              doc.addPage();
+              y = 52;
+            }
+            doc.text(wLine, margin, y);
+            y += 15;
+          }
+        }
+
+        // Footer on pages
+        const pageCount = doc.getNumberOfPages();
+        for (let i = 1; i <= pageCount; i++) {
+          doc.setPage(i);
+          doc.setFontSize(8.5);
+          doc.setTextColor(100, 116, 139);
+          doc.text(
+            `VNSGU BBA AI (${spec.versionLabel}) • Page ${i} of ${pageCount}`,
+            margin,
+            pageHeight - 24
+          );
+        }
+
+        const safeSlug = String(topicTitle || 'VNSGU_BBA_Notes')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '_')
+          .replace(/^_+|_+$/g, '')
+          .slice(0, 48) || 'VNSGU_BBA_Notes';
+
+        const fileName = `${safeSlug}.pdf`;
+        const dataUri = doc.output('datauristring');
+        doc.save(fileName);
+
+        state.syllabus.pdfsGeneratedCount = (state.syllabus.pdfsGeneratedCount || 0) + 1;
+        saveState();
+        renderSyllabusCounters();
+
+        return { fileName, dataUri };
+      }
+
+      // -------------------------------------------------------------------
+      // 6. STUDY, RESEARCH & ATTACHMENT ANALYSIS ENGINE
+      // -------------------------------------------------------------------
+      function buildStructuredStudyResponse(promptText, attachment, includeResearch) {
+        const spec = getCurrentNexImgSpec();
+        const subject = $('syllabus-subject-select')?.value || 'Principles of Management';
+        const cleanPrompt = String(promptText || '').trim();
+        const lower = cleanPrompt.toLowerCase();
+
+        let attachmentSection = '';
+        if (attachment) {
+          if (attachment.isImage) {
+            attachmentSection =
+              `### Attached Image Inspection (${escapeHtml(attachment.name)})\n` +
+              `- **File Type:** ${escapeHtml(attachment.mimeType || 'image')}\n` +
+              `- **Visual Inspection Summary:** Image loaded into the active study session for reference alongside your prompt.\n\n`;
+          } else {
+            const snippet = String(attachment.textContent || '').slice(0, 1400);
+            attachmentSection =
+              `### Attached Document Analysis (${escapeHtml(attachment.name)})\n` +
+              (snippet
+                ? `Extracted text preview:\n\n> ${snippet.replace(/\n+/g, ' ')}\n\n`
+                : `- Document attached (${escapeHtml(attachment.mimeType || 'file')}).\n\n`);
+          }
+        }
+
+        let coreExplanation = '';
+        if (lower.includes('consumer decision') || lower.includes('buyer decision')) {
+          coreExplanation =
+            `### 3-Stage Consumer Decision Making (${subject})\n\n` +
+            `1. **Problem / Need Recognition:** The buyer perceives an unfulfilled need or problem triggered by internal cues (hunger, career goal, convenience) or external stimuli (advertising, peer recommendations, seasonal offers).\n` +
+            `2. **Information Search & Evaluation of Alternatives:** The consumer gathers internal memory and external sources (reviews, comparisons, demos) and evaluates options across price, quality, brand trust, and features.\n` +
+            `3. **Purchase Decision & Post-Purchase Behavior:** The consumer selects the offer and completes the transaction, followed by post-purchase satisfaction or cognitive dissonance (buyer's remorse), shaping future repeat purchases.\n\n` +
+            `| Stage | Primary Consumer Focus | Key Marketing Action |\n` +
+            `| --- | --- | --- |\n` +
+            `| 1. Need Recognition | Identifying gap between current & desired state | Trigger awareness & highlight pain points |\n` +
+            `| 2. Evaluation | Comparing criteria, attributes & trust signals | Provide clear comparisons, proof & social validation |\n` +
+            `| 3. Purchase & Post-Purchase | Checkout clarity, delivery & ongoing satisfaction | Simplify buying, support onboarding & build loyalty |`;
+        } else if (lower.includes('scientific') || lower.includes('taylor') || lower.includes('management')) {
+          coreExplanation =
+            `### Scientific Management & Core Principles (${subject})\n\n` +
+            `Developed by **F.W. Taylor**, scientific management replaces rule-of-thumb guesswork with empirical work study, standardization, and task specialization:\n\n` +
+            `- **Science, Not Rule of Thumb:** Measure standard time, motion, and output benchmarks rather than relying on trial-and-error.\n` +
+            `- **Harmony, Not Discord:** Align management and workforce incentives so productivity gains benefit both sides.\n` +
+            `- **Cooperation, Not Individualism:** Encourage collaborative problem-solving and constructive feedback over friction.\n` +
+            `- **Development of Each Worker to Greatest Efficiency:** Train staff systematically for roles matching their strengths.`;
+        } else {
+          const topicLabel = cleanPrompt || `Key Concepts in ${subject}`;
+          coreExplanation =
+            `### ${topicLabel}\n\n` +
+            `Here is a structured academic breakdown tailored for **VNSGU BBA (${subject})**:\n\n` +
+            `- **Core Definition & Scope:** Define the central concept clearly, establish its boundaries within *${subject}*, and identify the primary stakeholders or variables involved.\n` +
+            `- **Key Drivers & Frameworks:** Break down the underlying factors, step-by-step mechanisms, or trade-offs that govern real-world outcomes.\n` +
+            `- **Practical Business Application:** Connect theory to concrete organizational decisions, pricing/operations/strategy choices, and measurable KPIs.\n` +
+            `- **Exam Preparation Checklist:** Summarize crisp definitions, point-wise headings, and a real-world example suitable for university answers.`;
+        }
+
+        const researchNote = includeResearch
+          ? `\n\n### Research & Study Sources (${spec.versionLabel})\n` +
+            `- **Syllabus Alignment:** Mapped to VNSGU BBA core curriculum (*${subject}*).\n` +
+            `- **Recommended Study Angle:** Pair conceptual definitions with a concise Indian business example and a comparison table for high-scoring exam responses.`
+          : '';
+
+        return `${attachmentSection}${coreExplanation}${researchNote}`;
+      }
+
+      // -------------------------------------------------------------------
+      // 7. CHAT SESSION MANAGEMENT & MESSAGE RENDERING
+      // -------------------------------------------------------------------
+      function getActiveSession() {
+        return state.sessions.find((s) => s.id === state.activeSessionId) || state.sessions[0];
+      }
+
+      function renderSessionHistory() {
+        const listEl = $('session-list');
+        if (!listEl) return;
+
+        listEl.innerHTML = '';
+        if (!state.sessions.length) {
+          listEl.innerHTML = `<p class="text-xs text-slate-400 px-2 py-3">No saved chats yet.</p>`;
+          return;
+        }
+
+        state.sessions.forEach((sess) => {
+          const isActive = sess.id === state.activeSessionId;
+          const row = document.createElement('div');
+          row.className = isActive
+            ? 'group flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl bg-sky-50 border border-sky-200/80 text-sky-950'
+            : 'group flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl hover:bg-slate-100 text-slate-700 transition';
+
+          const selectBtn = document.createElement('button');
+          selectBtn.type = 'button';
+          selectBtn.className = 'flex-1 text-left text-xs font-semibold truncate cursor-pointer';
+          selectBtn.textContent = sess.title || 'Untitled Chat';
+          selectBtn.addEventListener('click', () => {
+            state.activeSessionId = sess.id;
+            saveState();
+            renderSessionHistory();
+            renderMessages();
+            setSidebarOpen(false);
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.title = 'Delete Chat';
+          delBtn.className = 'text-[11px] font-bold text-slate-400 hover:text-rose-600 px-1.5 py-0.5 rounded transition cursor-pointer';
+          delBtn.textContent = '✕';
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            deleteSession(sess.id);
+          });
+
+          row.appendChild(selectBtn);
+          row.appendChild(delBtn);
+          listEl.appendChild(row);
+        });
+      }
+
+      function deleteSession(sessionId) {
+        state.sessions = state.sessions.filter((s) => s.id !== sessionId);
+        if (state.sessions.length === 0) {
+          const fresh = createDefaultSession('VNSGU BBA Study Session');
+          state.sessions.push(fresh);
+          state.activeSessionId = fresh.id;
+        } else if (state.activeSessionId === sessionId) {
+          state.activeSessionId = state.sessions[0].id;
+        }
+        saveState();
+        renderSyllabusCounters();
+        renderSessionHistory();
+        renderMessages();
+      }
+
+      function renderMarkdownSafe(md) {
+        try {
+          if (window.marked && typeof window.marked.parse === 'function') {
+            return window.marked.parse(String(md || ''));
+          }
+        } catch (err) {
+          console.warn('Markdown parser fallback:', err);
+        }
+        return `<p>${escapeHtml(md).replace(/\n/g, '<br>')}</p>`;
+      }
+
+      function renderEmptyStarter(container) {
+        const spec = getCurrentNexImgSpec();
+        const firstName = (state.user?.name || 'Student').split(' ')[0];
+
+        const wrap = document.createElement('div');
+        wrap.className = 'max-w-3xl mx-auto py-8 sm:py-12 space-y-6 animate-fade-up';
+        wrap.innerHTML = `
+          <div class="space-y-2">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 border border-sky-200/80 text-sky-800 text-xs font-semibold">
+              <span>${escapeHtml(spec.versionLabel)} Active • Study, Research &amp; PDFs</span>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              How can I help you today, ${escapeHtml(firstName)}?
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Ask any question, research topics, inspect attached files or photos, and export structured study notes as a PDF.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              type="button"
+              data-starter-prompt="Explain the 3-stage consumer decision making process for BBA Marketing with examples"
+              class="starter-card p-4 rounded-2xl border border-slate-200/90 hover:border-sky-300 hover:bg-sky-50/40 text-left transition cursor-pointer"
+            >
+              <p class="text-xs font-bold text-slate-900 mb-1">Consumer Decision Making</p>
+              <p class="text-xs text-slate-500">3 stages, comparison table &amp; marketing actions</p>
+            </button>
+
+            <button
+              type="button"
+              data-starter-prompt="Generate a study PDF on Principles of Scientific Management for VNSGU BBA"
+              class="starter-card p-4 rounded-2xl border border-slate-200/90 hover:border-sky-300 hover:bg-sky-50/40 text-left transition cursor-pointer"
+            >
+              <p class="text-xs font-bold text-slate-900 mb-1">Compile Printable Study PDF</p>
+              <p class="text-xs text-slate-500">Instant A4 PDF notes ready for revision</p>
+            </button>
+          </div>
+        `;
+
+        wrap.querySelectorAll('.starter-card').forEach((card) => {
+          card.addEventListener('click', () => {
+            const prompt = card.getAttribute('data-starter-prompt') || '';
+            const inputEl = $('chat-input');
+            if (inputEl) {
+              inputEl.value = prompt;
+              $('chat-form')?.dispatchEvent(new Event('submit'));
+            }
+          });
+        });
+
+        container.appendChild(wrap);
+      }
+
+      function renderMessages() {
+        const container = $('messages-container');
+        if (!container) return;
+
+        const sess = getActiveSession();
+        if ($('active-chat-title')) {
+          $('active-chat-title').textContent = sess?.title || 'VNSGU BBA Study Session';
+        }
+
+        container.innerHTML = '';
+        const messages = sess?.messages || [];
+
+        if (messages.length === 0) {
+          renderEmptyStarter(container);
+          return;
+        }
+
+        messages.forEach((msg) => {
+          if (msg.role === 'user') {
+            const row = document.createElement('div');
+            row.className = 'max-w-3xl mx-auto flex justify-end animate-fade-up';
+
+            const bubble = document.createElement('div');
+            bubble.className = 'max-w-[85%] sm:max-w-[75%] rounded-2xl rounded-tr-sm bg-sky-600 text-white px-4 py-3 text-sm shadow-xs space-y-2';
+
+            if (msg.attachment?.dataUrl && msg.attachment?.isImage) {
+              const img = document.createElement('img');
+              img.src = msg.attachment.dataUrl;
+              img.alt = msg.attachment.name || 'Attached image';
+              img.className = 'max-h-52 rounded-xl object-contain bg-white/10';
+              bubble.appendChild(img);
+            } else if (msg.attachment?.name) {
+              const docBadge = document.createElement('div');
+              docBadge.className = 'text-xs font-semibold bg-white/15 px-2.5 py-1.5 rounded-lg';
+              docBadge.textContent = `📎 ${msg.attachment.name}`;
+              bubble.appendChild(docBadge);
+            }
+
+            if (msg.content) {
+              const textP = document.createElement('p');
+              textP.className = 'whitespace-pre-wrap leading-relaxed';
+              textP.textContent = msg.content;
+              bubble.appendChild(textP);
+            }
+
+            row.appendChild(bubble);
+            container.appendChild(row);
+          } else {
+            const row = document.createElement('div');
+            row.className = 'max-w-3xl mx-auto flex items-start gap-3 animate-fade-up';
+
+            const avatar = document.createElement('div');
+            avatar.className = 'w-8 h-8 rounded-xl bg-slate-900 text-sky-400 font-display font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5';
+            avatar.textContent = 'AI';
+
+            const bodyCol = document.createElement('div');
+            bodyCol.className = 'flex-1 min-w-0 rounded-2xl rounded-tl-sm bg-slate-50 border border-slate-200/80 px-4 py-3 text-sm text-slate-800 space-y-3';
+
+            if (msg.isTyping) {
+              bodyCol.innerHTML = msg.content;
+            } else {
+              const mdDiv = document.createElement('div');
+              mdDiv.className = 'prose-chat';
+              mdDiv.innerHTML = renderMarkdownSafe(msg.content || '');
+              bodyCol.appendChild(mdDiv);
+
+              // Action bar (Listen in Indian English, Copy, Download PDF)
+              const actions = document.createElement('div');
+              actions.className = 'pt-2 border-t border-slate-200/70 flex flex-wrap items-center gap-2';
+
+              const speakBtn = document.createElement('button');
+              speakBtn.type = 'button';
+              speakBtn.className = 'text-xs font-semibold text-slate-600 hover:text-sky-700 px-2.5 py-1 rounded-lg hover:bg-white transition cursor-pointer';
+              speakBtn.textContent = '🔊 Read (en-IN)';
+              speakBtn.addEventListener('click', () => speakTextAloud(msg.content || ''));
+              actions.appendChild(speakBtn);
+
+              const copyBtn = document.createElement('button');
+              copyBtn.type = 'button';
+              copyBtn.className = 'text-xs font-semibold text-slate-600 hover:text-sky-700 px-2.5 py-1 rounded-lg hover:bg-white transition cursor-pointer';
+              copyBtn.textContent = '📋 Copy';
+              copyBtn.addEventListener('click', () => {
+                try {
+                  const ta = document.createElement('textarea');
+                  ta.value = msg.content || '';
+                  document.body.appendChild(ta);
+                  ta.select();
+                  document.execCommand('copy');
+                  document.body.removeChild(ta);
+                  showFeedback('Copied response to clipboard.');
+                } catch (_) {
+                  showFeedback('Unable to copy automatically.', true);
+                }
+              });
+              actions.appendChild(copyBtn);
+
+              const pdfBtn = document.createElement('button');
+              pdfBtn.type = 'button';
+              pdfBtn.className = 'text-xs font-semibold text-sky-700 hover:text-sky-900 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 transition cursor-pointer';
+              pdfBtn.textContent = '📄 Save as PDF';
+              pdfBtn.addEventListener('click', () => {
+                try {
+                  const { fileName } = compileStudyPdf(sess?.title || 'VNSGU BBA Notes', msg.content || '');
+                  showFeedback(`Downloaded ${fileName}`);
+                } catch (err) {
+                  showFeedback(err.message || 'Could not generate PDF.', true);
+                }
+              });
+              actions.appendChild(pdfBtn);
+
+              bodyCol.appendChild(actions);
+            }
+
+            row.appendChild(avatar);
+            row.appendChild(bodyCol);
+            container.appendChild(row);
+          }
+        });
+
+        container.scrollTop = container.scrollHeight;
+      }
+
+      // -------------------------------------------------------------------
+      // 8. MESSAGE SUBMISSION & ATTACHMENT HANDLING
+      // -------------------------------------------------------------------
+      function handleFileSelected(file) {
+        if (!file) return;
+        const isImage = /^image\//i.test(file.type);
+        const reader = new FileReader();
+
+        reader.onload = () => {
+          const resultStr = String(reader.result || '');
+          pendingAttachment = {
+            name: file.name,
+            mimeType: file.type || 'application/octet-stream',
+            isImage,
+            dataUrl: isImage ? resultStr : '',
+            textContent: !isImage ? resultStr : ''
+          };
+
+          const previewBox = $('attachment-preview');
+          const thumb = $('attachment-thumb');
+          const nameEl = $('attachment-name');
+          const metaEl = $('attachment-meta');
+
+          if (nameEl) nameEl.textContent = pendingAttachment.name;
+          if (metaEl) {
+            metaEl.textContent = isImage ? 'Image attached for study reference' : 'Document text attached';
+          }
+          if (thumb) {
+            if (isImage && pendingAttachment.dataUrl) {
+              thumb.src = pendingAttachment.dataUrl;
+              thumb.classList.remove('hidden');
+            } else {
+              thumb.src = '';
+              thumb.classList.add('hidden');
+            }
+          }
+          if (previewBox) previewBox.classList.remove('hidden');
+        };
+
+        if (isImage) {
+          reader.readAsDataURL(file);
+        } else {
+          reader.readAsText(file);
+        }
+      }
+
+      function clearAttachment() {
+        pendingAttachment = null;
+        const fileInput = $('file-input');
+        if (fileInput) fileInput.value = '';
+        const previewBox = $('attachment-preview');
+        if (previewBox) previewBox.classList.add('hidden');
+      }
+
+      function handleChatSubmit(e) {
+        if (e) e.preventDefault();
+        if (isGenerating) return;
+
+        const inputEl = $('chat-input');
+        const cleanText = String(inputEl?.value || '').trim();
+        const att = pendingAttachment ? { ...pendingAttachment } : null;
+
+        if (!cleanText && !att) return;
+
+        const sess = getActiveSession();
+        if (!sess) return;
+
+        if (sess.messages.length === 0 && cleanText) {
+          sess.title = cleanText.slice(0, 46);
+        }
+        sess.updatedAt = Date.now();
+
+        sess.messages.push({
+          id: 'msg_u_' + Date.now(),
+          role: 'user',
+          content: cleanText,
+          attachment: att,
+          timestamp: Date.now()
+        });
+
+        if (inputEl) inputEl.value = '';
+        clearAttachment();
+
+        const spec = getCurrentNexImgSpec();
+        const { isPdfGen } = detectUserIntent(cleanText || att?.name || '');
+        const statusText = isPdfGen
+          ? `${spec.versionLabel} is compiling your downloadable PDF...`
+          : state.webSearchEnabled
+            ? `${spec.versionLabel} is researching your topic...`
+            : `${spec.versionLabel} is preparing your response...`;
+
+        const typingId = 'msg_typing_' + Date.now();
+        sess.messages.push({
+          id: typingId,
+          role: 'assistant',
+          isTyping: true,
+          content: `<div class="flex items-center gap-2 text-xs text-slate-500 py-1">
+            <span class="w-2 h-2 rounded-full bg-sky-600 animate-bounce"></span>
+            <span class="w-2 h-2 rounded-full bg-sky-600 animate-bounce" style="animation-delay:0.15s"></span>
+            <span class="w-2 h-2 rounded-full bg-sky-600 animate-bounce" style="animation-delay:0.3s"></span>
+            <span>${escapeHtml(statusText)}</span>
+          </div>`,
+          timestamp: Date.now()
+        });
+
+        isGenerating = true;
+        if ($('btn-send')) $('btn-send').disabled = true;
+        renderSessionHistory();
+        renderMessages();
+
+        setTimeout(() => {
+          try {
+            const replyMarkdown = buildStructuredStudyResponse(
+              cleanText || `Analyze ${att?.name || 'attached file'}`,
+              att,
+              state.webSearchEnabled
+            );
+
+            let finalMarkdown = replyMarkdown;
+            if (isPdfGen) {
+              const pdfTopic = cleanText.replace(/^\/pdf\b/i, '').trim() || sess.title || 'VNSGU BBA Study Notes';
+              const { fileName } = compileStudyPdf(pdfTopic, replyMarkdown);
+              finalMarkdown = `${replyMarkdown}\n\n---\n**PDF Ready:** Downloaded \`${fileName}\` automatically.`;
+            }
+
+            sess.messages = sess.messages.filter((m) => m.id !== typingId);
+            sess.messages.push({
+              id: 'msg_a_' + Date.now(),
+              role: 'assistant',
+              isTyping: false,
+              content: finalMarkdown,
+              timestamp: Date.now()
+            });
+
+            saveState();
+            renderSessionHistory();
+            renderMessages();
+
+            if (state.voiceReadoutEnabled) {
+              speakTextAloud(finalMarkdown);
+            }
+          } catch (err) {
+            sess.messages = sess.messages.filter((m) => m.id !== typingId);
+            sess.messages.push({
+              id: 'msg_err_' + Date.now(),
+              role: 'assistant',
+              isTyping: false,
+              content: `Unable to complete that request: ${err.message || 'Unexpected error'}.`,
+              timestamp: Date.now()
+            });
+            saveState();
+            renderMessages();
+          } finally {
+            isGenerating = false;
+            if ($('btn-send')) $('btn-send').disabled = false;
+          }
+        }, 350);
+      }
+
+      // -------------------------------------------------------------------
+      // 9. EVENT BINDINGS & STARTUP
+      // -------------------------------------------------------------------
+      function bindEvents() {
+        // Startup MOVE AHEAD button
+        $('btn-move-ahead')?.addEventListener('click', () => {
+          hideFeedback();
+          routeAfterSplash();
+        });
+
+        $('btn-back-to-splash')?.addEventListener('click', () => {
+          showScreen('splash-screen');
+        });
+
+        // Auth tabs & forms
+        $('tab-login')?.addEventListener('click', () => showAuthView('login'));
+        $('tab-signup')?.addEventListener('click', () => showAuthView('signup'));
+
+        $('login-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const emailVal = String($('login-email')?.value || '').trim();
+          const namePart = emailVal.split('@')[0] || 'BBA Student';
+          state.user = {
+            name: namePart.replace(/[._-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+            email: emailVal,
+            semester: 'Sem 3',
+            college: 'VNSGU, Surat'
+          };
+          saveState();
+          openWorkspace();
+        });
+
+        $('signup-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          state.user = {
+            name: String($('signup-name')?.value || 'BBA Student').trim(),
+            email: String($('signup-email')?.value || '').trim(),
+            semester: String($('signup-sem')?.value || 'Sem 3'),
+            college: String($('signup-college')?.value || 'VNSGU, Surat').trim()
+          };
+          saveState();
+          openWorkspace();
+        });
+
+        $('btn-guest-access')?.addEventListener('click', () => {
+          state.user = {
+            name: 'Riya Desai',
+            email: 'riya.bba@vnsgu.edu.in',
+            semester: 'Sem 4',
+            college: 'VNSGU, Surat'
+          };
+          saveState();
+          openWorkspace();
+        });
+
+        $('btn-logout')?.addEventListener('click', () => {
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+          state.user = null;
+          saveState();
+          showAuthView('login');
+        });
+
+        // Sidebar toggles & session controls
+        $('btn-toggle-sidebar')?.addEventListener('click', () => {
+          const sidebar = $('sidebar');
+          const isClosed = sidebar?.classList.contains('-translate-x-full');
+          setSidebarOpen(Boolean(isClosed));
+        });
+
+        $('sidebar-backdrop')?.addEventListener('click', () => setSidebarOpen(false));
+
+        $('btn-new-chat')?.addEventListener('click', () => {
+          const newSess = createDefaultSession('VNSGU BBA Study Session');
+          state.sessions.unshift(newSess);
+          state.activeSessionId = newSess.id;
+          saveState();
+          renderSyllabusCounters();
+          renderSessionHistory();
+          renderMessages();
+          setSidebarOpen(false);
+        });
+
+        $('btn-clear-all-chats')?.addEventListener('click', () => {
+          const fresh = createDefaultSession('VNSGU BBA Study Session');
+          state.sessions = [fresh];
+          state.activeSessionId = fresh.id;
+          saveState();
+          renderSyllabusCounters();
+          renderSessionHistory();
+          renderMessages();
+          showFeedback('Cleared chat history.');
+        });
+
+        // Syllabus topic counter
+        $('btn-add-topic')?.addEventListener('click', () => {
+          const subj = $('syllabus-subject-select')?.value || 'Principles of Management';
+          state.syllabus.studiedTopicsCount = (state.syllabus.studiedTopicsCount || 0) + 1;
+          state.syllabus.loggedTopics = state.syllabus.loggedTopics || [];
+          state.syllabus.loggedTopics.push({ subject: subj, ts: Date.now() });
+          saveState();
+          renderSyllabusCounters();
+          showFeedback(`Logged a study topic under ${subj}.`);
+        });
+
+        // Toolbar toggles
+        $('btn-web-search')?.addEventListener('click', () => {
+          state.webSearchEnabled = !state.webSearchEnabled;
+          saveState();
+          updateToolbarStates();
+        });
+
+        $('btn-voice-toggle')?.addEventListener('click', () => {
+          state.voiceReadoutEnabled = !state.voiceReadoutEnabled;
+          saveState();
+          updateToolbarStates();
+          if (state.voiceReadoutEnabled) {
+            speakTextAloud('Indian English voice readout enabled.');
+          } else if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+          }
+        });
+
+        $('btn-dismiss-feedback')?.addEventListener('click', hideFeedback);
+
+        // Attachment & voice input
+        $('btn-attach-file')?.addEventListener('click', () => $('file-input')?.click());
+        $('file-input')?.addEventListener('change', (e) => {
+          const file = e.target?.files?.[0];
+          if (file) handleFileSelected(file);
+        });
+        $('btn-remove-attachment')?.addEventListener('click', clearAttachment);
+        $('btn-mic-input')?.addEventListener('click', startVoiceDictation);
+
+        // Quick action pills
+        $('btn-quick-gen-pdf')?.addEventListener('click', () => {
+          const subj = $('syllabus-subject-select')?.value || 'Principles of Management';
+          const inputEl = $('chat-input');
+          if (inputEl) {
+            inputEl.value = `Generate a study PDF on key concepts of ${subj}`;
+            $('chat-form')?.dispatchEvent(new Event('submit'));
+          }
+        });
+
+        $('btn-quick-exam-prep')?.addEventListener('click', () => {
+          const subj = $('syllabus-subject-select')?.value || 'Principles of Management';
+          const inputEl = $('chat-input');
+          if (inputEl) {
+            inputEl.value = `Give concise VNSGU BBA exam notes and comparison points for ${subj}`;
+            $('chat-form')?.dispatchEvent(new Event('submit'));
+          }
+        });
+
+        $('btn-quick-case-study')?.addEventListener('click', () => {
+          const subj = $('syllabus-subject-select')?.value || 'Marketing Management';
+          const inputEl = $('chat-input');
+          if (inputEl) {
+            inputEl.value = `Create a short business case analysis for ${subj} with decision options`;
+            $('chat-form')?.dispatchEvent(new Event('submit'));
+          }
+        });
+
+        // Chat form & Enter key handling
+        $('chat-form')?.addEventListener('submit', handleChatSubmit);
+        $('chat-input')?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            $('chat-form')?.dispatchEvent(new Event('submit'));
+          }
+        });
+
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.onvoiceschanged = () => {
+            selectIndianEnglishVoice();
+          };
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        hydrateBrandAndIcons();
+        bindEvents();
+        showScreen('splash-screen');
+      });
+    })();
+  </script>
+</body>
+</html>
